@@ -52,6 +52,41 @@ function applyStateDefaults() {
   state.validation = initialState.validation;
 }
 
+function sanitizeNameToken(token) {
+  if (typeof token !== "string" || token.length === 0) {
+    return "";
+  }
+
+  const withoutLeadingMarkers = token.replace(/^[^A-Za-zÀ-ÿ]+/, "");
+  const alphabeticAndWhitespaceOnly = withoutLeadingMarkers.replace(/[^A-Za-zÀ-ÿ\s]/g, "");
+
+  return alphabeticAndWhitespaceOnly.trim();
+}
+
+function normalizeNamesText(rawNamesText) {
+  if (typeof rawNamesText !== "string" || rawNamesText.length === 0) {
+    return "";
+  }
+
+  const normalizedParts = [];
+  const delimiters = rawNamesText.match(/[,\r\n]+/g) ?? [];
+  const tokens = rawNamesText.split(/[,\r\n]/);
+
+  tokens.forEach((token, index) => {
+    const sanitizedToken = sanitizeNameToken(token);
+    if (sanitizedToken.length > 0) {
+      normalizedParts.push(sanitizedToken);
+
+      const delimiter = delimiters[index];
+      if (delimiter) {
+        normalizedParts.push(delimiter);
+      }
+    }
+  });
+
+  return normalizedParts.join("").replace(/[ ,\r\n]+$/, "");
+}
+
 function parseNames(rawNamesText) {
   if (typeof rawNamesText !== "string" || rawNamesText.length === 0) {
     return [];
@@ -61,7 +96,7 @@ function parseNames(rawNamesText) {
   const tokens = rawNamesText.split(/[,\r\n]/);
 
   for (const token of tokens) {
-    const normalizedToken = token.trim();
+    const normalizedToken = sanitizeNameToken(token);
     if (normalizedToken.length > 0) {
       parsed.push(normalizedToken);
     }
@@ -80,7 +115,7 @@ function parseAndDedupeNames(rawNamesText) {
   const tokens = rawNamesText.split(/[,\r\n]/);
 
   for (const token of tokens) {
-    const normalizedToken = token.trim();
+    const normalizedToken = sanitizeNameToken(token);
     if (normalizedToken.length === 0) {
       continue;
     }
@@ -522,7 +557,14 @@ function buildTeamsBySize(names, teamSize) {
 function generateTeamsFromCurrentState() {
   try {
     const rawNamesText = getCurrentRawNamesText();
-    refreshParticipantsFromInput(rawNamesText);
+    const normalizedNamesText = normalizeNamesText(rawNamesText);
+    const namesInputEl = document.getElementById("names-input");
+
+    if (namesInputEl && namesInputEl.value !== normalizedNamesText) {
+      namesInputEl.value = normalizedNamesText;
+    }
+
+    refreshParticipantsFromInput(normalizedNamesText);
 
     state.validation = validateInputs(state);
     if (!state.validation.isValid) {
@@ -728,6 +770,8 @@ if (typeof module !== "undefined" && module.exports) {
     shuffleArray,
     buildTeamsByCount,
     buildTeamsBySize,
-    createTeamsFromInputs
+    createTeamsFromInputs,
+    sanitizeNameToken,
+    normalizeNamesText
   };
 }
