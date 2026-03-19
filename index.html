@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Sorter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Team Sorter</h1>
+    <p>Organize and balance teams in your browser.</p>
+  </header>
+
+  <main id="app" class="app" aria-live="polite">
+    <section class="controls panel" aria-labelledby="controls-heading">
+      <h2 id="controls-heading">Controls</h2>
+      <div
+        id="validation-summary"
+        class="validation-summary"
+        role="alert"
+        aria-live="assertive"
+        hidden
+      ></div>
+      <form class="names-form" aria-label="Participant names input">
+        <label for="names-input">Participant Names</label>
+        <p id="names-helper">
+          Paste or type names separated by commas, new lines, or both.
+        </p>
+        <textarea
+          id="names-input"
+          name="names"
+          rows="10"
+          aria-describedby="names-helper names-summary names-error"
+          placeholder="Alex, Jordan, Taylor&#10;Morgan&#10;Casey, Riley"
+        ></textarea>
+        <p id="names-error" class="field-error" role="alert" hidden></p>
+        <p id="names-summary">Valid participants: 0</p>
+      </form>
+      <form class="generation-form" aria-label="Team generation mode">
+        <fieldset>
+          <legend>Generation Mode</legend>
+          <label>
+            <input
+              type="radio"
+              name="generation-mode"
+              value="team_count"
+              id="mode-team-count"
+              checked
+            >
+            Number of Teams
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="generation-mode"
+              value="team_size"
+              id="mode-team-size"
+            >
+            Team Size
+          </label>
+        </fieldset>
+
+        <div id="team-count-group">
+          <label for="team-count-input">Number of Teams</label>
+          <input
+            type="number"
+            id="team-count-input"
+            name="team-count"
+            min="1"
+            step="1"
+            value="2"
+            inputmode="numeric"
+            aria-describedby="team-count-error"
+          >
+          <p id="team-count-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div id="team-size-group" hidden>
+          <label for="team-size-input">Team Size</label>
+          <input
+            type="number"
+            id="team-size-input"
+            name="team-size"
+            min="1"
+            step="1"
+            value="2"
+            inputmode="numeric"
+            aria-describedby="team-size-error"
+            disabled
+          >
+          <p id="team-size-error" class="field-error" role="alert" hidden></p>
+        </div>
+        <div class="action-buttons" aria-label="Generation actions">
+          <button type="button" id="generate-button">Generate Teams</button>
+          <button type="button" id="shuffle-again-button" hidden>
+            Shuffle Again
+          </button>
+          <button type="button" id="clear-button">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="results panel" aria-labelledby="results-heading">
+      <h2 id="results-heading">Results</h2>
+      <p id="results-summary">No teams generated yet.</p>
+      <p id="results-empty-state">Add participants and generate teams to view results.</p>
+      <div id="teams-container" class="teams-grid" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>Client-side app scaffold</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
